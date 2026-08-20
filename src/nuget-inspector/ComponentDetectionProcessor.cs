@@ -186,7 +186,23 @@ internal class ComponentDetectionProcessor(string projectDirectory) : IDependenc
             return true;
 
         return locations.Any(location =>
-            string.Equals(GetOwningDirectory(location), _NormalizedProjectDirectory, StringComparison.OrdinalIgnoreCase));
+        {
+            var owningDirectory = GetOwningDirectory(location);
+            Log.Info($"Location: {location} and Normalized project dir: {_NormalizedProjectDirectory} Is there: {IsFilePathInsideDirectory(location, _NormalizedProjectDirectory)}");
+            Log.Info(owningDirectory);
+            return string.Equals(owningDirectory, _NormalizedProjectDirectory, StringComparison.OrdinalIgnoreCase);
+        });
+    }
+
+    private static bool IsFilePathInsideDirectory(string location, string normalizedDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(location) || !Path.IsPathFullyQualified(location))
+            return false;
+
+        var fullPath = Path.GetFullPath(location);
+        var normalizedDirectoryWithSeparator = normalizedDirectory + Path.DirectorySeparatorChar;
+
+        return fullPath.StartsWith(normalizedDirectoryWithSeparator, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -198,6 +214,13 @@ internal class ComponentDetectionProcessor(string projectDirectory) : IDependenc
     /// </summary>
     private string GetOwningDirectory(string location)
     {
+        if (location.StartsWith('/') && location.Split('/').Length < 3)
+        {
+            // we have to add a . since otherwise it will be treated as an absolute path on linux and will not be resolved correctly
+            location = $".{location}";
+            Log.Info( "Corrected linux path to " + location);
+        }
+
         var resolved = Path.IsPathFullyQualified(location)
             ? location
             : Path.Combine(projectDirectory, location.TrimStart('/', '\\'));
