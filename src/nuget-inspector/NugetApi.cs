@@ -79,6 +79,9 @@ public class NugetApi
         if (name == null)
             return null;
 
+        if (!MsBuildHostDisclosure.IsSafeToQueryFeed(name))
+            return null;
+
         var package_versions = FindPackageVersionsThroughCache(name: name);
         // TODO: we may need to error out if version is not known/existing upstream
         if (!package_versions.Any())
@@ -122,6 +125,9 @@ public class NugetApi
     {
         if (Config.TRACE)
             Console.WriteLine($"      Fetching package metadata for: {pid}");
+
+        if (!MsBuildHostDisclosure.IsSafeToQueryFeed(pid.Id))
+            return null;
 
         if (psmr_by_identity.TryGetValue(key: pid, out PackageSearchMetadataRegistration? psmr))
         {
@@ -180,6 +186,13 @@ public class NugetApi
     /// <returns>List of PackageSearchMetadataRegistration</returns>
     private List<PackageSearchMetadataRegistration> FindPackagesOnline(string name)
     {
+        if (!MsBuildHostDisclosure.IsSafeToQueryFeed(name))
+        {
+            if (Config.TRACE)
+                Console.WriteLine("FindPackagesOnline: skipping feed query for an unsafe package identity");
+            return new List<PackageSearchMetadataRegistration>();
+        }
+
         if (Config.TRACE)
             Console.WriteLine($"Find package versions online for: {name}");
 
@@ -726,6 +739,9 @@ public class NugetApi
         var packages = new List<PackageId>();
         foreach (var targetref in target_references)
         {
+            if (!MsBuildHostDisclosure.IsSafeToQueryFeed(targetref.PackageIdentity.Id))
+                continue;
+
             try
             {
                 packages.Add(PackageId.FromReference(targetref));

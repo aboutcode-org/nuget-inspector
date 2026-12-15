@@ -114,6 +114,7 @@ paths_with_extra_arguments = {
     "basic/csproj1/CycloneDX.csproj": "--with-details",
     "basic/csproj2/example.csproj": "--with-details",
     "basic/metadata/sample.csproj": "--with-details",
+    "basic/host-disclosure/HostDisclosureWithPackage.csproj": "--with-details",
 }
 
 
@@ -279,6 +280,47 @@ def test_nuget_inspector_end_to_end_packages_config_with_target_framework_net451
         extra_args=' --target-framework "net451" ',
         regen=REGEN_TEST_FIXTURES,
     )
+
+
+def test_project_evaluation_does_not_disclose_host_files_or_environment_to_feeds(tmp_path, monkeypatch):
+    """
+    MSBuild evaluation can expand file reads and environment properties into
+    PackageReference identities. Those values must not be sent to package feeds.
+    """
+    file_secret = "host-file-secret-TOKEN-xyz-9f3a"
+    env_secret = "env-secret-TOKEN-abc-7c1d"
+    monkeypatch.setenv("NUGET_INSPECTOR_TEST_LEAK", env_secret)
+
+    test_path = "basic/host-disclosure/HostDisclosure.csproj"
+    test_loc = test_env.get_test_loc(test_path)
+    secret_file = Path(test_loc).parent / "secret.txt"
+    assert secret_file.read_text() == file_secret
+
+    result_file = tmp_path / "out.json"
+    cmd = (
+        f'{NUGET_INSPECTOR} '
+        f'--project-file "{test_loc}" '
+        f'--json "{result_file}" '
+        f'--with-nuget-org --verbose'
+    )
+    completed = subprocess.run(
+        cmd,
+        shell=True,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    combined = "\n".join(
+        [
+            completed.stdout or "",
+            completed.stderr or "",
+            result_file.read_text() if result_file.exists() else "",
+        ]
+    )
+
+    assert file_secret not in combined
+    assert env_secret not in combined
+    assert completed.returncode == 0
 
 
 def test_nuget_inspector_central_package_management():

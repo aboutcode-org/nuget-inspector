@@ -144,8 +144,18 @@ internal class ProjectFileProcessor : IDependencyProcessor
         {
             foreach (ProjectItem item in project.GetItems("GlobalPackageReference"))
             {
+                if (MsBuildHostDisclosure.ItemWouldDiscloseHostData(project, item, "Version", "VersionOverride"))
+                {
+                    if (Config.TRACE)
+                        Console.WriteLine("    Skipping GlobalPackageReference that expands host files or environment values");
+                    continue;
+                }
+
                 var packageName = item.EvaluatedInclude;
                 var version = item.GetMetadataValue("Version");
+
+                if (!MsBuildHostDisclosure.IsSafeToQueryFeed(packageName))
+                    continue;
 
                 if (!string.IsNullOrWhiteSpace(packageName) && !string.IsNullOrWhiteSpace(version))
                 {
@@ -170,8 +180,18 @@ internal class ProjectFileProcessor : IDependencyProcessor
 
             foreach (ProjectItem item in project.GetItems("PackageVersion"))
             {
+                if (MsBuildHostDisclosure.ItemWouldDiscloseHostData(project, item, "Version"))
+                {
+                    if (Config.TRACE)
+                        Console.WriteLine("    Skipping PackageVersion that expands host files or environment values");
+                    continue;
+                }
+
                 var packageName = item.EvaluatedInclude;
                 var version = item.GetMetadataValue("Version");
+
+                if (!MsBuildHostDisclosure.IsSafeToQueryFeed(packageName))
+                    continue;
 
                 if (!string.IsNullOrWhiteSpace(packageName) && !string.IsNullOrWhiteSpace(version))
                 {
@@ -185,7 +205,20 @@ internal class ProjectFileProcessor : IDependencyProcessor
 
         foreach (ProjectItem reference in project.GetItems(itemType: "PackageReference"))
         {
+            if (MsBuildHostDisclosure.ItemWouldDiscloseHostData(project, reference, "Version", "VersionOverride"))
+            {
+                if (Config.TRACE)
+                    Console.WriteLine("    Skipping PackageReference that expands host files or environment values");
+                continue;
+            }
+
             var name = reference.EvaluatedInclude;
+            if (!MsBuildHostDisclosure.IsSafeToQueryFeed(name))
+            {
+                if (Config.TRACE)
+                    Console.WriteLine("    Skipping PackageReference with an identity that is not safe to query on package feeds");
+                continue;
+            }
 
             if (Config.TRACE_DEEP)
             {

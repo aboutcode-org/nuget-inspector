@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0</TargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)secret.txt'))" Version="1.0.0" />
+    <PackageReference Include="$(NUGET_INSPECTOR_TEST_LEAK)" Version="1.0.0" />
+    <PackageReference Include="iTextSharp" Version="5.5.13.1" />
+  </ItemGroup>
+</Project>

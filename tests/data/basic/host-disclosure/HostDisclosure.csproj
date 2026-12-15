@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Evaluated value is host file contents; must not be sent to package feeds. -->
+    <PackageReference Include="$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)secret.txt'))" Version="1.0.0" />
+    <!-- Evaluated value is an environment variable; must not be sent to package feeds. -->
+    <PackageReference Include="$(NUGET_INSPECTOR_TEST_LEAK)" Version="1.0.0" />
+  </ItemGroup>
+</Project>
