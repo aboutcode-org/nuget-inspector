@@ -16,7 +16,7 @@
 rm -rf release/
 mkdir release
 
-VERSION=0.10.0
+VERSION=0.10.1
 
 TARGET_BASE=nuget-inspector-$(git describe)
 
