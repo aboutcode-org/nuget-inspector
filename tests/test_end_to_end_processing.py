@@ -7,6 +7,7 @@
 #
 
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -334,13 +335,24 @@ def test_nuget_inspector_central_package_management():
     check_nuget_inspector_end_to_end(test_path=test_path, regen=REGEN_TEST_FIXTURES)
 
 
+# Canonical SDK path used in expected fixtures (CI Ubuntu apt dotnet-sdk-6.0).
+CANONICAL_DOTNET_SDK = "/usr/share/dotnet/sdk/6.0.428"
+# Host-specific MSBuild SDK roots baked into error messages, e.g.
+# /home/user/.dotnet/sdk/6.0.404 or /usr/lib/dotnet/sdk/6.0.36
+DOTNET_SDK_PATH_RE = re.compile(
+    r"(?:/home/[^/]+/\.dotnet|/root/\.dotnet|/usr/share/dotnet|/usr/lib/dotnet)"
+    r"/sdk/\d+\.\d+\.\d+"
+)
+
+
 def clean_text_file(location, path=test_env.test_data_dir):
     """
-    Clean a text file at ``location`` from harcoded ``path`` and return the
-    cleaned text
+    Clean a text file at ``location`` from hardcoded ``path`` and host-specific
+    .NET SDK install prefixes, and return the cleaned text.
     """
     with open(location) as inp:
         text = inp.read().replace(path, "")
+    text = DOTNET_SDK_PATH_RE.sub(CANONICAL_DOTNET_SDK, text)
 
     with open(location, "w") as out:
         out.write(text)
