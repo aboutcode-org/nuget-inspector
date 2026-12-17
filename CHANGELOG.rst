@@ -1,6 +1,16 @@
 Changelog
 =========
 
+v0.10.1
+--------
+
+This is a security bug fix release with this fix:
+
+* Do not disclose host files and environment values to package feeds during
+  MSBuild project evaluation. Package identities that expand from file reads
+  or environment properties are skipped and not queried on NuGet feeds.
+
+
 v0.10.0
 --------
 
