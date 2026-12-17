@@ -32,7 +32,7 @@ RUN mkdir -p $NI_DOTNET_HOME \
     && curl --location https://aka.ms/dotnet/6.0/dotnet-sdk-linux-x64.tar.gz \
     | tar -C $NI_DOTNET_HOME -xz
 
-ARG NI_VERSION=0.10.0
+ARG NI_VERSION=0.10.1
 RUN mkdir -p $NI_HOME \
     && curl -L https://github.com/aboutcode-org/nuget-inspector/releases/download/v${NI_VERSION}/nuget-inspector-v${NI_VERSION}-linux-x64.tar.gz \
     | tar --strip-components=1 -C $NI_HOME -xz
