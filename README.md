@@ -85,8 +85,8 @@ style of .NET and NuGet projects and package layouts, manifests and lockfiles.
 
 ### Usage
 
-- Install the dotnet SDK 6.x for your platform from Microsoft
-  https://learn.microsoft.com/en-us/dotnet/core/install/
+- Install the .NET 11 SDK for your platform from Microsoft
+  https://dotnet.microsoft.com/en-us/download/dotnet/11.0
 
 - Download and extract the pre-built binary release archive from the release page
   https://github.com/nexB/nuget-inspector for your operating system. (Linux-only

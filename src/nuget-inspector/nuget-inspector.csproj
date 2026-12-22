@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <RuntimeIdentifiers>linux-x64;win-x64</RuntimeIdentifiers>
 
         <SelfContained>true</SelfContained>
@@ -57,8 +57,8 @@
         <PackageReference Include="Microsoft.Build.Locator" Version="1.9.1" />
         <PackageReference Include="Microsoft.Build" Version="17.14.28" />
         <PackageReference Include="Microsoft.ComponentDetection.Orchestrator" Version="7.1.8" />
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.3" />
-        <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.3" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" />
         <PackageReference Include="Spectre.Console.Cli" Version="0.53.1" />
         <PackageReference Include="Mono.Options" Version="6.12.0.148" />
         <PackageReference Include="NuGet.Common" Version="7.6.0" />

@@ -1,7 +1,7 @@
 # Getting started for development
 
 
-- Install the .NET SDK 6.x from https://dotnet.microsoft.com/en-us/download/dotnet/6.0
+- Install the .NET 11 SDK from https://dotnet.microsoft.com/en-us/download/dotnet/11.0
 - Install the VSCode from https://code.visualstudio.com/
 - Install the extension: C# for Visual Studio Code (powered by OmniSharp) 
   from https://code.visualstudio.com/Docs/languages/csharp
